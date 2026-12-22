@@ -99,12 +99,18 @@ test('nothing private or secret is shipped in a public single-file page', () => 
   assert.deepStrictEqual(hit.map(String), [], 'credential, personal address or local path in index.html');
 });
 
-/* The page loads its two display faces from Google Fonts, so a visitor's IP reaches Google
-   before any consent. The README says so, and this test pins the list: any NEW third-party
-   origin added to the page fails CI. Removing the link (the fallback stacks in :root already
-   name Arial Narrow / system faces) or embedding the fonts as data: URIs would clear it; see
-   the companion minedime repository, which cites LG Munchen I, 3 O 17493/20 (2022). */
-const DECLARED_THIRD_PARTIES = ['fonts.googleapis.com'];
+/* The two typefaces are served from this site (fonts/), so a visitor's IP address reaches no
+   third party. Until 22 December 2026 they came from Google Fonts; LG Munchen I, 3 O 17493/20
+   (2022) is why that mattered. Any third-party origin added to the page fails CI. */
+const DECLARED_THIRD_PARTIES = [];
+
+test('every font the page names is a real woff2 file in this repository', () => {
+  const urls = [...HTML.matchAll(/url\((fonts\/[^)]+)\)/g)].map(m => m[1]);
+  assert.strictEqual(urls.length, 4, `expected 4 font files, found ${urls.length}`);
+  for (const u of urls) {
+    assert.strictEqual(fs.readFileSync(path.join(ROOT, u)).subarray(0, 4).toString('latin1'), 'wOF2', u);
+  }
+});
 
 test('the page contacts no third party beyond the ones the README declares', () => {
   const origins = [...new Set([...HTML.matchAll(/https?:\/\/([^\/\s"'<>)]+)/g)].map(m => m[1]))];
