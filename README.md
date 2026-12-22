@@ -25,5 +25,5 @@ nothing private is shipped in a public file. No dependencies.
 ## Privacy
 
 No accounts, no analytics, no server; progress is kept in your browser's local storage only.
-The page does load its two display typefaces from **fonts.googleapis.com**, which means a
-visitor's IP address reaches Google before any consent. That is the page's only outside request.
+The page makes no outside request at all: its two typefaces are served from this site (`fonts/`, SIL Open Font
+License 1.1), so a visitor's IP address reaches no third party.
